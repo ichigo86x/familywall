@@ -105,7 +105,7 @@ export class ProvidersService {
     const account = this.accounts.insert({ provider: "icloudweb", label: input.label, username: input.username, password: input.password, serverUrl: null });
     try {
       const { status } = await this.icloud.login(account.id, { appleId: input.username, password: input.password });
-      this.accounts.recordStatus(account.id, status === "2fa" ? "verify" : "ok", status === "2fa" ? "Inserisci il codice di verifica mostrato sui dispositivi Apple." : null);
+      this.accounts.recordStatus(account.id, status === "2fa" ? "verify" : "ok", status === "2fa" ? "Apple richiede una verifica. Richiedi il codice, poi inseriscilo." : null);
     } catch (error) {
       this.accounts.delete(account.id);
       throw toAppException(error);
@@ -139,12 +139,33 @@ export class ProvidersService {
     const account = this.requireIcloudWeb(accountId);
     try {
       const { status } = await this.icloud.login(account.id, this.icloudCredentials(account.id));
-      if (status === "2fa") {
-        await this.icloud.requestCode(account.id).catch(() => undefined);
-      }
-      this.accounts.recordStatus(account.id, status === "2fa" ? "verify" : "ok", status === "2fa" ? "Inserisci il codice di verifica mostrato sui dispositivi Apple." : null);
+      this.accounts.recordStatus(account.id, status === "2fa" ? "verify" : "ok", status === "2fa" ? "Apple richiede una verifica. Richiedi il codice, poi inseriscilo." : null);
     } catch (error) {
       this.accounts.recordStatus(account.id, "error", error instanceof Error ? error.message : "Errore iCloud.");
+      throw toAppException(error);
+    }
+    return this.accounts.findById(account.id)!;
+  }
+
+  /** Requests (or re-requests) the Apple code only after an explicit user action. */
+  public async requestIcloudCode(accountId: string): Promise<ProviderAccount> {
+    const account = this.requireIcloudWeb(accountId);
+    try {
+      try {
+        await this.icloud.requestCode(account.id);
+      } catch (error) {
+        if (!(error instanceof IcloudBridgeError) || error.code !== "auth_required") {
+          throw error;
+        }
+        const { status } = await this.icloud.login(account.id, this.icloudCredentials(account.id));
+        if (status !== "2fa") {
+          this.accounts.recordStatus(account.id, "ok", null);
+          return this.accounts.findById(account.id)!;
+        }
+        await this.icloud.requestCode(account.id);
+      }
+      this.accounts.recordStatus(account.id, "verify", "Codice di verifica richiesto. Inserisci il codice mostrato sui dispositivi Apple.");
+    } catch (error) {
       throw toAppException(error);
     }
     return this.accounts.findById(account.id)!;

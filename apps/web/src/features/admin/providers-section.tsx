@@ -110,7 +110,7 @@ export const ProvidersSection = ({ accounts, calendars, members, onChanged }: Pr
                   <h4>
                     {account.label} <Badge appearance="outline">{PROVIDER_LABELS[account.provider]}</Badge>{" "}
                     {account.status === "error" ? <Badge color="danger">errore</Badge> : null}
-                    {account.status === "verify" ? <Badge color="warning">codice richiesto</Badge> : null}
+                    {account.status === "verify" ? <Badge color="warning">verifica necessaria</Badge> : null}
                   </h4>
                   <p>{account.username}{account.serverUrl ? ` · ${account.serverUrl}` : ""}</p>
                   <p className="account-capabilities">{capabilitySummary(account.provider)}</p>
@@ -120,7 +120,7 @@ export const ProvidersSection = ({ accounts, calendars, members, onChanged }: Pr
                   {account.provider === "icloudweb" ? (
                     <>
                       {account.status === "verify" ? (
-                        <Button appearance="primary" onClick={() => setCodeAccount(account)}>Inserisci codice</Button>
+                        <Button appearance="primary" onClick={() => setCodeAccount(account)}>Verifica iCloud</Button>
                       ) : (
                         <Button icon={<ClipboardTaskRegular />} onClick={() => setListsAccount(account)}>Scegli liste</Button>
                       )}
@@ -194,6 +194,7 @@ export const ProvidersSection = ({ accounts, calendars, members, onChanged }: Pr
         <IcloudCodeDialog
           account={codeAccount}
           onClose={() => setCodeAccount(null)}
+          onRequested={onChanged}
           onVerified={(account) => {
             setCodeAccount(null);
             onChanged();
@@ -303,10 +304,38 @@ const CalendarRow = ({
 };
 
 /** The six-digit code Apple shows on the trusted devices after the iCloud login. */
-const IcloudCodeDialog = ({ account, onClose, onVerified }: { account: ProviderAccount; onClose: () => void; onVerified: (account: ProviderAccount) => void }) => {
+const IcloudCodeDialog = ({
+  account,
+  onClose,
+  onRequested,
+  onVerified
+}: {
+  account: ProviderAccount;
+  onClose: () => void;
+  onRequested: () => void;
+  onVerified: (account: ProviderAccount) => void;
+}) => {
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [codeRequested, setCodeRequested] = useState(false);
+  const requestCode = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const updated = await api.requestIcloudCode(account.id);
+      if (updated.status === "ok") {
+        onVerified(updated);
+        return;
+      }
+      setCodeRequested(true);
+      onRequested();
+    } catch (caught) {
+      setError(errorText(caught));
+    } finally {
+      setBusy(false);
+    }
+  };
   const submit = async () => {
     setBusy(true);
     setError(null);
@@ -325,9 +354,13 @@ const IcloudCodeDialog = ({ account, onClose, onVerified }: { account: ProviderA
           <CloseableDialogTitle>Codice di verifica iCloud</CloseableDialogTitle>
           <DialogContent className="dialog-form">
             <p>
-              Apple ha mostrato un codice di 6 cifre su iPhone, iPad o Mac collegati a <strong>{account.username}</strong>. Tocca "Consenti" e
-              scrivilo qui. Dopo la verifica la sessione resta attiva per settimane; se Apple la chiude, usa "Riconnetti".
+              Se non hai già ricevuto il codice, chiedi ad Apple di inviarlo ai dispositivi collegati a <strong>{account.username}</strong>.
+              Puoi richiederlo di nuovo se è scaduto o non è più disponibile. Dopo la verifica la sessione resta attiva per settimane.
             </p>
+            {codeRequested ? <p>Richiesta inviata. Inserisci il codice mostrato sui dispositivi Apple.</p> : null}
+            <Button appearance="secondary" disabled={busy} onClick={() => void requestCode()}>
+              {busy ? "Attendi..." : codeRequested ? "Invia un nuovo codice" : "Invia codice"}
+            </Button>
             <Field label="Codice">
               <Input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(_, data) => setCode(data.value)} />
             </Field>

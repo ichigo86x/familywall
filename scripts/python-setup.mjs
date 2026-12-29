@@ -7,7 +7,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PACKAGES = ["radicale==3.8.1", "pyicloud==2.6.5"];
+const PACKAGES = ["radicale==3.8.1", "pyicloud==2.7.0"];
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const venv = path.join(root, "apps", "api", ".venv");
 const venvPython = process.platform === "win32" ? path.join(venv, "Scripts", "python.exe") : path.join(venv, "bin", "python");

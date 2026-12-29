@@ -66,12 +66,12 @@ export const PROVIDER_GUIDES: ProviderGuide[] = [
     credentialsTitle: "Cosa serve",
     steps: [
       <>Apple ID e <strong>password dell'Apple ID</strong> (non la password per app).</>,
-      <>Dopo "Verifica e collega" Apple mostra un avviso su iPhone, iPad o Mac: tocca <strong>Consenti</strong> e scrivi in Familywall il codice di 6 cifre.</>,
+      <>Se Familywall segnala una verifica, apri "Verifica iCloud" e scegli <strong>Invia codice</strong>. Quando Apple mostra l'avviso su iPhone, iPad o Mac, tocca <strong>Consenti</strong> e inserisci in Familywall il codice di 6 cifre. Puoi inviarne uno nuovo se è scaduto.</>,
       <>Poi <strong>Scegli liste</strong>: le liste scelte compaiono in Liste con l'etichetta "iCloud".</>
     ],
     notes: [
       <>La <strong>Protezione avanzata dei dati</strong> deve essere spenta (iPhone: Impostazioni → [il tuo nome] → iCloud): con la protezione attiva i Promemoria non sono leggibili dal web.</>,
-      <>Usa le API web di iCloud tramite pyicloud, la libreria dell'integrazione iCloud di Home Assistant. Non sono ufficiali: Apple può chiedere di nuovo il codice (pulsante "Riconnetti") o bloccare l'accesso per un po' dopo troppi tentativi.</>,
+      <>Usa le API web di iCloud tramite pyicloud, la libreria dell'integrazione iCloud di Home Assistant. Non sono ufficiali: Apple può chiedere di nuovo il codice o bloccare l'accesso per un po' dopo troppi tentativi. I codici vengono inviati solo su richiesta esplicita da Familywall.</>,
       <>La password resta cifrata nel database di Familywall. Nell'add-on pyicloud è incluso; in sviluppo esegui <code>npm run python:setup</code> e riavvia l'API.</>
     ]
   },

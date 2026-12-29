@@ -37,7 +37,7 @@ ENV RADICALE_COMMAND="/opt/radicale/bin/python -m radicale"
 # Build tools are only needed when a dependency has no wheel for Alpine, and are removed afterwards.
 RUN apk add --no-cache --virtual .icloud-build gcc musl-dev libffi-dev \
   && python3 -m venv /opt/icloud \
-  && /opt/icloud/bin/pip install --no-cache-dir "pyicloud==2.6.5" \
+  && /opt/icloud/bin/pip install --no-cache-dir "pyicloud==2.7.0" \
   && apk del .icloud-build
 ENV ICLOUD_PYTHON="/opt/icloud/bin/python"
 

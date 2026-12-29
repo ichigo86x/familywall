@@ -74,7 +74,7 @@ export class IcloudBridge implements OnApplicationShutdown {
     this.child = null;
   }
 
-  /** Opens the session: "2fa" when Apple wants the code sent to the trusted devices. */
+  /** Opens the session: "2fa" when Apple requires verification; sending a code is a separate action. */
   public login(account: string, credentials: IcloudCredentials): Promise<{ status: "ok" | "2fa" }> {
     return this.call("/login", { account, apple_id: credentials.appleId, password: credentials.password });
   }
@@ -121,7 +121,7 @@ export class IcloudBridge implements OnApplicationShutdown {
       }
       const { status } = await this.login(account, credentials());
       if (status === "2fa") {
-        throw new IcloudBridgeError("2fa_required", "iCloud chiede il codice di verifica: Admin → Account collegati → Verifica.");
+        throw new IcloudBridgeError("2fa_required", "iCloud richiede una verifica: in Admin richiedi il codice e inseriscilo.");
       }
       return action();
     }

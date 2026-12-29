@@ -26,7 +26,7 @@ npm run dev:api        # API su http://localhost:3001, dati in apps/api/data
 npm run dev:web        # web su http://localhost:5173, /api e /dav inoltrati all'API
 ```
 
-- `python:setup` installa Radicale 3.8.1 e pyicloud 2.6.5, le stesse versioni dell'add-on. L'API usa quel Python da sola se `RADICALE_COMMAND` e `ICLOUD_PYTHON` non sono impostati. Senza Radicale liste, menu, compleanni, turni e note rispondono 502 e il log dice "Radicale is not installed".
+- `python:setup` installa Radicale 3.8.1 e pyicloud 2.7.0, le stesse versioni dell'add-on. L'API usa quel Python da sola se `RADICALE_COMMAND` e `ICLOUD_PYTHON` non sono impostati. Senza Radicale liste, menu, compleanni, turni e note rispondono 502 e il log dice "Radicale is not installed".
 - `dev:api` ricompila e riavvia l'API quando cambiano `apps/api` o `packages/shared`. All'avvio applica le migrazioni del database: dopo un `git pull` riavvialo.
 - Al primo accesso la web app chiede di creare la famiglia e l'account Admin.
 - **Porta occupata**: l'API si ferma con "Port 3001 is already in use". Se sulla 3001 risponde un altro programma, la web app riceve le sue risposte e mostra "Qualcosa non ha funzionato". Usa un'altra porta:
@@ -138,7 +138,7 @@ Menu e compleanni possono stare anche su un calendario di iCloud, Google o di un
 
 ### Promemoria iCloud
 
-Le liste dei Promemoria non sono più raggiungibili via CalDAV con la password per app. Familywall avvia `apps/api/python/icloud_bridge.py` con pyicloud (la libreria dell'integrazione iCloud di Home Assistant) su `127.0.0.1`, protetto da un token casuale. La sessione Apple sta in `DATA_DIR/icloud`. In caso di sessione scaduta l'API riapre l'accesso una sola volta per richiesta, senza riprovare in ciclo, per non far bloccare l'account da Apple.
+Le liste dei Promemoria non sono più raggiungibili via CalDAV con la password per app. Familywall avvia `apps/api/python/icloud_bridge.py` con pyicloud (la libreria dell'integrazione iCloud di Home Assistant) su `127.0.0.1`, protetto da un token casuale. La sessione Apple sta in `DATA_DIR/icloud`. In caso di sessione scaduta l'API riapre l'accesso una sola volta per richiesta, senza riprovare in ciclo, per non far bloccare l'account da Apple. Se Apple chiede una verifica, Familywall la segnala senza inviare automaticamente il codice: da Admin si può chiedere o richiedere il codice esplicitamente e poi inserirlo.
 
 ### Google
 

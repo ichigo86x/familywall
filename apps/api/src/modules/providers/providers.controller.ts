@@ -34,6 +34,12 @@ export class ProvidersController {
     return { account: await this.providersService.reconnectIcloud(accountId) };
   }
 
+  /** iCloud Reminders: explicitly asks Apple to send (or resend) a two-factor code. */
+  @Post(":accountId/icloud/request-code")
+  public async requestIcloudCode(@Param("accountId") accountId: string): Promise<ProviderAccountResponse> {
+    return { account: await this.providersService.requestIcloudCode(accountId) };
+  }
+
   @Delete(":accountId")
   @HttpCode(HttpStatus.NO_CONTENT)
   public delete(@Param("accountId") accountId: string): void {

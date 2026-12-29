@@ -1,5 +1,10 @@
 # Novità
 
+## 0.9.9
+
+- Promemoria iCloud: la riconnessione non invia più automaticamente il codice di verifica. Da Admin si può richiedere o reinviare il codice.
+- Aggiornato pyicloud alla versione 2.7.0.
+
 ## 0.9.8
 
 - **Trascina per spostare**: eventi del calendario, piatti del menu di casa e turni si spostano trascinandoli su un altro giorno. Un evento ripetuto si sposta solo in quel giorno; un turno settimanale cambia giorno in tutte le settimane, dopo una conferma.

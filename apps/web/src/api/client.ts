@@ -258,6 +258,8 @@ export const api = {
     (await request<{ account: ProviderAccount }>(`providers/accounts/${encodeURIComponent(accountId)}/icloud/verify`, { method: "POST", json: { code } })).account,
   reconnectIcloud: async (accountId: string) =>
     (await request<{ account: ProviderAccount }>(`providers/accounts/${encodeURIComponent(accountId)}/icloud/reconnect`, { method: "POST", json: {} })).account,
+  requestIcloudCode: async (accountId: string) =>
+    (await request<{ account: ProviderAccount }>(`providers/accounts/${encodeURIComponent(accountId)}/icloud/request-code`, { method: "POST", json: {} })).account,
   createProviderAccount: async (input: CreateProviderAccountInput) =>
     (await request<{ account: ProviderAccount }>("providers/accounts", { method: "POST", json: input })).account,
   deleteProviderAccount: (id: string) => request<void>(`providers/accounts/${encodeURIComponent(id)}`, { method: "DELETE" }),

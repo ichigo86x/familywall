@@ -73,7 +73,7 @@ def ready(body):
     if api is None:
         raise BridgeError(409, "auth_required", "Sessione iCloud da aprire.")
     if api.requires_2fa:
-        raise BridgeError(409, "2fa_required", "iCloud chiede il codice di verifica: Admin → Account collegati → Verifica.")
+        raise BridgeError(409, "2fa_required", "iCloud richiede una verifica: in Admin richiedi il codice e inseriscilo.")
     return api
 
 
